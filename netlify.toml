@@ -1,0 +1,7 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The site is a single static HTML page saved as "AbTek 234 Version" (no .html
+# extension). The build copies it to dist/index.html so it is served as the home page.
+[build]
+  command = 'mkdir -p dist && cp "AbTek 234 Version" dist/index.html'
+  publish = "dist"
