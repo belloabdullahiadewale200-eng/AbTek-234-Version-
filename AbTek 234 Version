@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AbTek 2 3 4 - Play Together</title>
+<meta name="theme-color" content="#EA580C">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#FFF7ED;padding-bottom:90px}
+header{background:#EA580C;color:#fff;text-align:center;padding:18px;position:sticky;top:0;z-index:10}
+header h1{font-size:26px} header p{font-size:13px;opacity:.9}
+.page{display:none;padding:12px} .page.active{display:block}
+.game-card{background:#fff;border-radius:18px;padding:16px;margin:10px 0;display:flex;gap:14px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer}
+.game-card span{font-size:42px} .game-card b{font-size:17px} .game-card p{font-size:13px;color:#666}
+.game-card em{margin-left:auto;background:#EA580C;color:#fff;padding:6px 12px;border-radius:20px;font-style:normal;font-weight:bold;font-size:13px}
+.box{background:#fff;border-radius:18px;padding:16px;margin:10px 0;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+button{border:none;border-radius:12px;padding:13px 16px;font-weight:bold;cursor:pointer;font-size:15px}
+.btn-o{background:#EA580C;color:#fff;width:100%;margin-top:8px}
+.btn-g{background:#25D366;color:#fff;width:100%;margin-top:8px}
+.btn-d{background:#111;color:#fff;width:100%;margin-top:8px}
+.btn-grey{background:#eee;width:100%;margin-top:8px}
+select,input{width:100%;padding:12px;border:2px solid #EA580C;border-radius:12px;margin:7px 0;font-size:15px}
+.back{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #eee;z-index:100}
+.back button{background:#FFF1E6;color:#EA580C}
+/* Tic Tac Toe */
+.ttt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;max-width:300px;margin:12px auto}
+.ttt button{background:#fff;border:2px solid #EA580C;height:80px;font-size:34px;font-weight:bold;color:#111}
+/* Ludo */
+.ludo-board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:320px;margin:12px auto}
+.ludo-board div{background:#fff;border:1px solid #ddd;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.dice{font-size:60px}
+/* Memory */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:12px auto}
+.mem button{height:60px;font-size:26px;background:#EA580C;color:#fff}
+.mem button.open{background:#fff;color:#111;border:2px solid #EA580C}
+.rps-btns{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.rps-btns button{font-size:32px;background:#FFF1E6}
+.score{display:flex;justify-content:space-around;font-weight:bold;margin:10px 0}
+.token{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>🎮 AbTek 2 3 4</h1><p>Play Together • 2 • 3 • 4 Players • Offline</p></header>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<div class="box" style="background:linear-gradient(135deg,#EA580C,#FF8A00);color:#fff"><h2>👨‍👩‍👧‍👦 Play With Friends!</h2><p style="font-size:13px;margin-top:6px">One phone. Pass and play. No internet needed.</p></div>
+<div class="game-card" onclick="openGame('ludo')"><span>🎲</span><div><b>Ludo Race</b><p>2 • 3 • 4 Players • Dice Race</p></div><em>PLAY</em></div>
+<div class="game-card" onclick="openGame('ttt')"><span>❌⭕</span><div><b>Tic Tac Toe</b><p>2 Players • Classic</p></div><em>PLAY</em></div>
+<div class="game-card" onclick="openGame('snake')"><span>🐍</span><div><b>Snake & Ladder</b><p>2 • 3 • 4 Players</p></div><em>PLAY</em></div>
+<div class="game-card" onclick="openGame('mem')"><span>🧠</span><div><b>Memory Match</b><p>2 Players • Find Pairs</p></div><em>PLAY</em></div>
+<div class="game-card" onclick="openGame('rps')"><span>✂️</span><div><b>Rock Paper Scissors</b><p>2 Players • Best of 5</p></div><em>PLAY</em></div>
+<div class="game-card" onclick="openGame('quiz')"><span>🧩</span><div><b>Quick Quiz Duel</b><p>2 Players • Who Knows More?</p></div><em>PLAY</em></div>
+<div class="box"><h3>📱 Share AbTek 2 3 4</h3><button class="btn-g" onclick="shareGames()">🔗 Share Games App</button></div>
+</div>
+
+<!-- LUDO -->
+<div id="ludo" class="page">
+<div class="box"><h2>🎲 Ludo Race — 2 3 4 Players</h2><p id="ludoTurn" style="font-weight:bold;margin:8px 0">Player 1 Turn</p>
+<label>How many players?</label><select id="ludoCount" onchange="initLudo()"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select>
+<div class="ludo-board" id="ludoBoard"></div>
+<div class="dice" id="ludoDice">🎲</div>
+<p id="ludoMsg">Tap Roll to start!</p>
+<button class="btn-o" onclick="rollLudo()">🎲 Roll Dice</button>
+<button class="btn-grey" onclick="initLudo()">↻ Restart</button>
+<div class="score" id="ludoScores"></div>
+<p style="font-size:12px;color:#666">First to reach 30 wins! Roll 6 = roll again.</p></div>
+</div>
+
+<!-- TIC TAC TOE -->
+<div id="ttt" class="page">
+<div class="box"><h2>❌⭕ Tic Tac Toe — 2 Players</h2><p id="tttMsg" style="font-weight:bold;margin:8px 0">Player ❌ Turn</p><div class="ttt" id="tttBoard"></div><p id="tttScore">❌ 0 - 0 ⭕</p><button class="btn-o" onclick="initTTT()">↻ New Game</button></div>
+</div>
+
+<!-- SNAKE -->
+<div id="snake" class="page">
+<div class="box"><h2>🐍 Snake & Ladder</h2><p id="snakeTurn" style="font-weight:bold">Player 1 Turn</p><select id="snakeCount" onchange="initSnake()"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select>
+<div style="font-size:28px;margin:10px 0" id="snakePos">🟢 P1: 0 &nbsp; 🔴 P2: 0</div><div class="dice" id="snakeDice">🎲</div><p id="snakeMsg">First to 50 wins! Ladder 🪜 up, Snake 🐍 down.</p><button class="btn-o" onclick="rollSnake()">🎲 Roll Dice</button><button class="btn-grey" onclick="initSnake()">↻ Restart</button></div>
+</div>
+<!-- MEMORY -->
+<div id="mem" class="page">
+<div class="box"><h2>🧠 Memory Match — 2 Players</h2><p id="memTurn">Player 1 Turn</p><div class="mem" id="memBoard"></div><p id="memScore">P1: 0 | P2: 0</p><button class="btn-o" onclick="initMem()">↻ New Game</button></div>
+</div>
+
+<!-- RPS -->
+<div id="rps" class="page">
+<div class="box"><h2>✂️ Rock Paper Scissors</h2><p id="rpsMsg">Player 1, pick secretly, then pass phone!</p><p id="rpsScore" style="font-weight:bold">P1: 0 - 0 :P2 • Round 1/5</p><div id="rpsStage1"><p>Player 1 — Tap your choice:</p><div class="rps-btns"><button onclick="rpsPick(1,'🪨')">🪨</button><button onclick="rpsPick(1,'📄')">📄</button><button onclick="rpsPick(1,'✂️')">✂️</button></div></div><div id="rpsStage2" style="display:none"><p>Player 2 — Now your turn:</p><div class="rps-btns"><button onclick="rpsPick(2,'🪨')">🪨</button><button onclick="rpsPick(2,'📄')">📄</button><button onclick="rpsPick(2,'✂️')">✂️</button></div></div><p id="rpsResult" style="font-size:18px;font-weight:bold"></p><button class="btn-grey" onclick="initRPS()">↻ Restart</button></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="page">
+<div class="box"><h2>🧩 Quick Quiz Duel</h2><p id="quizTurn">Player 1 Question</p><h3 id="quizQ" style="margin:12px 0"></h3><div id="quizOpts"></div><p id="quizScore">P1: 0 | P2: 0</p><button class="btn-o" onclick="initQuiz()">↻ New Quiz</button></div>
+</div>
+
+<div class="back"><button onclick="showHome()">🏠 Home</button><button onclick="shareGames()">🔗 Share</button><button onclick="alert('AbTek 2 3 4 - Made in Saki ❤️')">ℹ️ About</button></div>
+
+<script>
+let current='home';
+function showHome(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('home').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function openGame(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function shareGames(){let t="Play AbTek 2 3 4 - Ludo, Tic Tac Toe, Snake & Ladder, Memory - All in 1 app! Play with friends offline!";if(navigator.share) navigator.share({text:t}); else alert(t);}
+// --- TIC TAC TOE ---
+let ttt=[],tttTurn='❌',tttScore={ '❌':0,'⭕':0 };
+function initTTT(){ttt=Array(9).fill('');tttTurn='❌';renderTTT();document.getElementById('tttMsg').innerText='Player ❌ Turn';}
+function renderTTT(){document.getElementById('tttBoard').innerHTML=ttt.map((v,i)=>`<button onclick="playTTT(${i})">${v}</button>`).join('');document.getElementById('tttScore').innerText=`❌ ${tttScore['❌']} - ${tttScore['⭕']} ⭕`;}
+function playTTT(i){if(ttt[i])return;ttt[i]=tttTurn;renderTTT();let w=[0,1,2,3,4,5,6,7,8,0,3,6,1,4,7,2,5,8,0,4,8,2,4,6];for(let k=0;k<w.length;k+=3){if(ttt[w[k]]&&ttt[w[k]]===ttt[w[k+1]]&&ttt[w[k]]===ttt[w[k+2]]){tttScore[tttTurn]++;document.getElementById('tttMsg').innerText='🎉 Player '+tttTurn+' Wins!';renderTTT();return;}}if(!ttt.includes('')){document.getElementById('tttMsg').innerText='Draw!';return;}tttTurn=tttTurn==='❌'?'⭕':'❌';document.getElementById('tttMsg').innerText='Player '+tttTurn+' Turn';}
+// --- LUDO RACE ---
+let ludoPos=[],ludoTurn=0,ludoCount=2,colors=['#EA580C','#25D366','#2563EB','#9333EA'],emojis=['🔴','🟢','🔵','🟣'];
+function initLudo(){ludoCount=parseInt(document.getElementById('ludoCount').value);ludoPos=Array(ludoCount).fill(0);ludoTurn=0;document.getElementById('ludoMsg').innerText='Tap Roll to start!';renderLudo();}
+function renderLudo(){let b='';for(let i=0;i<=30;i++){let here=ludoPos.map((p,idx)=>p===i?emojis[idx]:'').join('');b+=`<div style="${i===30?'background:#FFD700':''}">${i===0?'🏁':i===30?'🏆':i}${here}</div>`;}document.getElementById('ludoBoard').innerHTML=b;document.getElementById('ludoTurn').innerText='Player '+(ludoTurn+1)+' Turn '+emojis[ludoTurn];document.getElementById('ludoScores').innerHTML=ludoPos.map((p,i)=>`<span>${emojis[i]} P${i+1}: ${p}</span>`).join('');}
+function rollLudo(){let d=Math.floor(Math.random()*6)+1;document.getElementById('ludoDice').innerText=['','⚀','⚁','⚂','⚃','⚄','⚅'][d];ludoPos[ludoTurn]+=d;if(ludoPos[ludoTurn]>=30){ludoPos[ludoTurn]=30;renderLudo();document.getElementById('ludoMsg').innerText='🎉 Player '+(ludoTurn+1)+' WINS! 🏆';return;}document.getElementById('ludoMsg').innerText='Player '+(ludoTurn+1)+' rolled '+d;if(d!==6) ludoTurn=(ludoTurn+1)%ludoCount; else document.getElementById('ludoMsg').innerText+=' — Roll again!';renderLudo();}
+// --- SNAKE ---
+let snakePos=[],snakeTurn=0,snakes={18:6,27:9,42:22,49:15},ladders={5:16,12:28,24:38,33:46};
+function initSnake(){let c=parseInt(document.getElementById('snakeCount').value);snakePos=Array(c).fill(0);snakeTurn=0;renderSnake();document.getElementById('snakeMsg').innerText='First to 50 wins! Ladder 🪜 up, Snake 🐍 down.';}
+function renderSnake(){document.getElementById('snakePos').innerText=snakePos.map((p,i)=>`P${i+1}: ${p}`).join('  ');document.getElementById('snakeTurn').innerText='Player '+(snakeTurn+1)+' Turn';}
+function rollSnake(){let d=Math.floor(Math.random()*6)+1;document.getElementById('snakeDice').innerText=['','⚀','⚁','⚂','⚃','⚄','⚅'][d];snakePos[snakeTurn]+=d;if(snakes[snakePos[snakeTurn]]) {snakePos[snakeTurn]=snakes[snakePos[snakeTurn]];document.getElementById('snakeMsg').innerText='🐍 Snake! Down to '+snakePos[snakeTurn];} else if(ladders[snakePos[snakeTurn]]) {snakePos[snakeTurn]=ladders[snakePos[snakeTurn]];document.getElementById('snakeMsg').innerText='🪜 Ladder! Up to '+snakePos[snakeTurn];} else document.getElementById('snakeMsg').innerText='Player '+(snakeTurn+1)+' rolled '+d;if(snakePos[snakeTurn]>=50){document.getElementById('snakeMsg').innerText='🎉 Player '+(snakeTurn+1)+' WINS!';renderSnake();return;}snakeTurn=(snakeTurn+1)%snakePos.length;renderSnake();}
+// --- MEMORY ---
+let memCards=[],memFirst=-1,memTurnP=1,memScore=[0,0],memLock=false;
+function initMem(){let em=['🍎','🍌','🍇','⭐','❤️','🎲','🐶','🐱'];let arr=[...em,...em].sort(()=>Math.random()-.5);memCards=arr.map(e=>({e,open:false,matched:false}));memFirst=-1;memTurnP=1;memScore=[0,0];memLock=false;renderMem();}
+function renderMem(){document.getElementById('memBoard').innerHTML=memCards.map((c,i)=>`<button class="${c.open||c.matched?'open':''}" onclick="flipMem(${i})">${c.open||c.matched?c.e:'?'}</button>`).join('');document.getElementById('memTurn').innerText='Player '+memTurnP+' Turn';document.getElementById('memScore').innerText=`P1: ${memScore[0]} | P2: ${memScore[1]}`;}
+function flipMem(i){if(memLock||memCards[i].open||memCards[i].matched)return;memCards[i].open=true;if(memFirst===-1){memFirst=i;renderMem();return;}let f=memFirst;memFirst=-1;if(memCards[f].e===memCards[i].e){memCards[f].matched=memCards[i].matched=true;memScore[memTurnP-1]++;renderMem();if(memCards.every(c=>c.matched)) document.getElementById('memTurn').innerText='🎉 Game Over! '+(memScore[0]>memScore[1]?'Player 1 Wins!':memScore[1]>memScore[0]?'Player 2 Wins!':'Draw!');}else{memLock=true;renderMem();setTimeout(()=>{memCards[f].open=false;memCards[i].open=false;memTurnP=memTurnP===1?2:1;memLock=false;renderMem();},800);}}
+// --- RPS ---
+let rps={p1:'',p2:'',s1:0,s2:0,round:1};
+function initRPS(){rps={p1:'',p2:'',s1:0,s2:0,round:1};document.getElementById('rpsStage1').style.display='block';document.getElementById('rpsStage2').style.display='none';document.getElementById('rpsResult').innerText='';updateRPS();}
+function updateRPS(){document.getElementById('rpsScore').innerText=`P1: ${rps.s1} - ${rps.s2} :P2 • Round ${rps.round}/5`;}
+function rpsPick(player,choice){if(player===1){rps.p1=choice;document.getElementById('rpsStage1').style.display='none';document.getElementById('rpsStage2').style.display='block';document.getElementById('rpsMsg').innerText='Pass phone to Player 2 — pick now!';}else{rps.p2=choice;let res='';if(rps.p1===rps.p2) res='Draw!';else if((rps.p1==='🪨'&&rps.p2==='✂️')||(rps.p1==='📄'&&rps.p2==='🪨')||(rps.p1==='✂️'&&rps.p2==='📄')){rps.s1++;res='Player 1 Wins this round!';}else{rps.s2++;res='Player 2 Wins this round!';}document.getElementById('rpsResult').innerText=`P1: ${rps.p1} vs P2: ${rps.p2} — ${res}`;rps.round++;if(rps.round>5){document.getElementById('rpsMsg').innerText='🏆 GAME OVER! '+(rps.s1>rps.s2?'Player 1 Wins!':rps.s2>rps.s1?'Player 2 Wins!':'Draw!');}else{document.getElementById('rpsStage1').style.display='block';document.getElementById('rpsStage2').style.display='none';document.getElementById('rpsMsg').innerText='Pass to Player 1 — Round '+rps.round;}updateRPS();}}
+// --- QUIZ ---
+let quizQs=[{q:"What is 5 + 7?",o:["10","12","15","11"],a:1},{q:"Capital of Nigeria?",o:["Lagos","Abuja","Ibadan","Kano"],a:1},{q:"Which is biggest?",o:["Cat","Dog","Elephant","Goat"],a:2},{q:"What colour is Nigerian flag?",o:["Red White","Green White Green","Blue White","Yellow Green"],a:1},{q:"How many days in a week?",o:["5","6","7","8"],a:2},{q:"2 x 9 = ?",o:["16","18","20","19"],a:1}];
+let quizIdx=0,quizTurnP=1,quizScore=[0,0];
+function initQuiz(){quizIdx=0;quizTurnP=1;quizScore=[0,0];renderQuiz();}
+function renderQuiz(){if(quizIdx>=quizQs.length){document.getElementById('quizQ').innerText='🏆 Game Over!';document.getElementById('quizOpts').innerHTML='';document.getElementById('quizTurn').innerText=(quizScore[0]>quizScore[1]?'Player 1 Wins!':quizScore[1]>quizScore[0]?'Player 2 Wins!':'Draw!');return;}let q=quizQs[quizIdx];document.getElementById('quizQ').innerText=q.q;document.getElementById('quizTurn').innerText='Player '+quizTurnP+' Question '+(quizIdx+1);document.getElementById('quizOpts').innerHTML=q.o.map((o,i)=>`<button class="btn-grey" onclick="answerQuiz(${i})">${o}</button>`).join('');document.getElementById('quizScore').innerText=`P1: ${quizScore[0]} | P2: ${quizScore[1]}`;}
+function answerQuiz(i){if(i===quizQs[quizIdx].a) quizScore[quizTurnP-1]++;quizIdx++;quizTurnP=quizTurnP===1?2:1;renderQuiz();}
+initTTT();initLudo();initSnake();initMem();initRPS();initQuiz();
+</script>
+</body>
+</html>
