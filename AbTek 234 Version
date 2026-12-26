@@ -1,137 +1,620 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AbTek 2 3 4 - Play Together</title>
-<meta name="theme-color" content="#EA580C">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#FFF7ED;padding-bottom:90px}
-header{background:#EA580C;color:#fff;text-align:center;padding:18px;position:sticky;top:0;z-index:10}
-header h1{font-size:26px} header p{font-size:13px;opacity:.9}
-.page{display:none;padding:12px} .page.active{display:block}
-.game-card{background:#fff;border-radius:18px;padding:16px;margin:10px 0;display:flex;gap:14px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer}
-.game-card span{font-size:42px} .game-card b{font-size:17px} .game-card p{font-size:13px;color:#666}
-.game-card em{margin-left:auto;background:#EA580C;color:#fff;padding:6px 12px;border-radius:20px;font-style:normal;font-weight:bold;font-size:13px}
-.box{background:#fff;border-radius:18px;padding:16px;margin:10px 0;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-button{border:none;border-radius:12px;padding:13px 16px;font-weight:bold;cursor:pointer;font-size:15px}
-.btn-o{background:#EA580C;color:#fff;width:100%;margin-top:8px}
-.btn-g{background:#25D366;color:#fff;width:100%;margin-top:8px}
-.btn-d{background:#111;color:#fff;width:100%;margin-top:8px}
-.btn-grey{background:#eee;width:100%;margin-top:8px}
-select,input{width:100%;padding:12px;border:2px solid #EA580C;border-radius:12px;margin:7px 0;font-size:15px}
-.back{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #eee;z-index:100}
-.back button{background:#FFF1E6;color:#EA580C}
-/* Tic Tac Toe */
-.ttt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;max-width:300px;margin:12px auto}
-.ttt button{background:#fff;border:2px solid #EA580C;height:80px;font-size:34px;font-weight:bold;color:#111}
-/* Ludo */
-.ludo-board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:320px;margin:12px auto}
-.ludo-board div{background:#fff;border:1px solid #ddd;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
-.dice{font-size:60px}
-/* Memory */
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:12px auto}
-.mem button{height:60px;font-size:26px;background:#EA580C;color:#fff}
-.mem button.open{background:#fff;color:#111;border:2px solid #EA580C}
-.rps-btns{display:flex;gap:8px;justify-content:center;margin:12px 0}
-.rps-btns button{font-size:32px;background:#FFF1E6}
-.score{display:flex;justify-content:space-around;font-weight:bold;margin:10px 0}
-.token{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AbTek Firezone - 4 Player Offline</title>
+  <meta name="theme-color" content="#ef5b2a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+  <style>
+    :root {
+      --orange: #ef5b2a;
+      --orange-dark: #b9321d;
+      --ink: #101820;
+      --panel: #17232e;
+      --cream: #f4eee4;
+      --lime: #a6dc70;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #f8f5ef;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(239,91,42,.12), transparent 24rem),
+        linear-gradient(145deg, #0d151c, #1a2630 75%);
+      font-family: Impact, "Arial Black", Arial, sans-serif;
+    }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1100px; margin: 0 auto; padding: 18px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      border: 2px solid var(--orange); border-radius: 50%;
+      color: var(--orange); font-size: 25px;
+      box-shadow: 0 0 24px rgba(239,91,42,.18);
+    }
+    .brand h1 { font-size: clamp(21px, 5vw, 34px); letter-spacing: 1px; }
+    .brand h1 span { color: var(--orange); }
+    .offline {
+      border: 1px solid #6e7d84; border-radius: 999px;
+      padding: 7px 10px; color: #bfc8c8; font: 700 12px Arial, sans-serif;
+    }
+    .offline i {
+      display: inline-block; width: 8px; height: 8px; margin-right: 5px;
+      border-radius: 50%; background: #77cb76; box-shadow: 0 0 8px #77cb76;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .hero {
+      min-height: 170px; display: grid; align-content: end;
+      padding: 22px; margin-bottom: 14px; overflow: hidden;
+      border-radius: 18px; border: 1px solid rgba(255,255,255,.08);
+      background:
+        linear-gradient(90deg, rgba(11,18,23,.95), rgba(11,18,23,.38)),
+        repeating-linear-gradient(135deg, #263844 0 8px, #202f39 8px 16px);
+      position: relative;
+    }
+    .hero::after {
+      content: ""; position: absolute; right: 5%; bottom: -24px;
+      width: 250px; height: 180px; opacity: .14;
+      background: linear-gradient(135deg, transparent 20%, #fff 21% 24%, transparent 25%);
+      transform: skew(-15deg);
+    }
+    .hero small { color: var(--lime); font: 800 12px Arial, sans-serif; letter-spacing: 2px; }
+    .hero h2 { max-width: 620px; font-size: clamp(28px, 7vw, 52px); line-height: .95; margin-top: 6px; }
+    .hero h2 span { color: var(--orange); }
+    .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .game-card {
+      min-height: 170px; border: 1px solid rgba(255,255,255,.09);
+      border-radius: 16px; padding: 16px; text-align: left;
+      color: white; position: relative; overflow: hidden;
+      background: linear-gradient(150deg, #273a46, #16242e);
+      transition: transform .15s, border-color .15s;
+    }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--orange); }
+    .game-card:nth-child(2) { background: linear-gradient(150deg, #4a3629, #20242a); }
+    .game-card:nth-child(3) { background: linear-gradient(150deg, #3e3d2b, #1b2824); }
+    .game-card:nth-child(4) { background: linear-gradient(150deg, #3c2a40, #1d252f); }
+    .mode-icon { font-size: 44px; filter: drop-shadow(0 5px 10px rgba(0,0,0,.35)); }
+    .game-card h3 { margin-top: 20px; font-size: 21px; }
+    .game-card p { margin-top: 5px; color: #b8c1c3; font: 700 12px Arial, sans-serif; }
+    .play-badge {
+      position: absolute; right: 12px; top: 12px;
+      border: 1px solid rgba(255,255,255,.16); border-radius: 999px;
+      padding: 6px 8px; color: var(--lime); font: 800 10px Arial, sans-serif;
+    }
+    .setup {
+      max-width: 540px; margin: 8px auto; padding: 18px;
+      border-radius: 18px; background: #17232e;
+      border: 1px solid rgba(255,255,255,.09);
+    }
+    .setup h2 { text-align: center; font-size: 28px; }
+    .setup-sub { text-align: center; color: #9eacad; font: 700 13px Arial, sans-serif; margin: 6px 0 16px; }
+    .player-count { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .player-count button {
+      height: 58px; border-radius: 10px; border: 2px solid #354650;
+      color: #bfc8c8; background: #101a21;
+    }
+    .player-count button.active { border-color: var(--orange); color: white; background: #3a2923; }
+    .primary {
+      width: 100%; min-height: 52px; margin-top: 12px;
+      border: 0; border-radius: 10px; color: white;
+      background: linear-gradient(135deg, var(--orange), #d84325);
+      box-shadow: 0 8px 24px rgba(239,91,42,.22);
+      font-size: 18px;
+    }
+    .secondary {
+      width: 100%; min-height: 44px; margin-top: 8px;
+      border: 1px solid #3a4b55; border-radius: 10px;
+      color: #d4dcdd; background: #101a21;
+    }
+    .game-wrap { position: relative; max-width: 1100px; margin: auto; }
+    .hud {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 6px;
+      margin-bottom: 8px;
+    }
+    .hud-card {
+      min-height: 54px; border: 1px solid rgba(255,255,255,.08);
+      border-radius: 9px; background: rgba(11,18,23,.88);
+      padding: 7px 8px; font: 800 11px Arial, sans-serif;
+    }
+    .hud-card b { display: block; margin-bottom: 4px; font-size: 12px; }
+    .hp-track { height: 5px; border-radius: 5px; background: #35434a; overflow: hidden; }
+    .hp-track i { display: block; height: 100%; transition: width .12s; }
+    canvas {
+      width: 100%; display: block; aspect-ratio: 16/9;
+      border: 2px solid #35444e; border-radius: 12px;
+      background: #202c31; touch-action: none;
+    }
+    .controls {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin-top: 8px;
+    }
+    .dpad, .action-pad {
+      min-height: 150px; border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px; background: rgba(11,18,23,.55);
+      padding: 8px;
+    }
+    .dpad { display: grid; grid-template-columns: repeat(3,55px); grid-template-rows: repeat(3,44px); justify-content: center; gap: 3px; }
+    .dpad button, .action-pad button {
+      border: 1px solid #52616a; border-radius: 8px;
+      color: #e8eded; background: #24343e;
+      touch-action: none; user-select: none;
+    }
+    .dpad .up { grid-column: 2; } .dpad .left { grid-column: 1; grid-row: 2; }
+    .dpad .down { grid-column: 2; grid-row: 2; } .dpad .right { grid-column: 3; grid-row: 2; }
+    .action-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .action-pad button { font-size: 16px; }
+    .action-pad .fire { background: var(--orange); border-color: #ff9a78; font-size: 21px; }
+    .player-select { display: flex; gap: 6px; margin-bottom: 7px; }
+    .player-select button { flex: 1; height: 30px; border: 1px solid #4b5d66; border-radius: 7px; color: white; background: #1b2932; font: 800 11px Arial, sans-serif; }
+    .player-select button.active { border-width: 2px; }
+    .keyboard-help { margin-top: 8px; color: #8e9a9d; text-align: center; font: 700 11px Arial, sans-serif; }
+    .result {
+      display: none; position: absolute; z-index: 20;
+      inset: 62px 0 158px; place-items: center;
+      background: rgba(8,13,16,.82); border-radius: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .result.show { display: grid; }
+    .result-box { text-align: center; }
+    .result-box h2 { font-size: clamp(32px,9vw,64px); color: var(--orange); }
+    .result-box p { color: #dbe2df; font: 700 15px Arial, sans-serif; margin: 8px 0 14px; }
+    .result-box button { width: 220px; }
+    @media (max-width: 700px) {
+      .shell { padding: 10px; }
+      .game-grid { grid-template-columns: 1fr 1fr; }
+      .game-card { min-height: 150px; }
+      .hud-card { min-height: 48px; padding: 5px; }
+      .controls { display: grid; }
+      .result { inset: 57px 0 158px; }
+    }
+  </style>
 </head>
 <body>
-<header><h1>🎮 AbTek 2 3 4</h1><p>Play Together • 2 • 3 • 4 Players • Offline</p></header>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark">A</div><h1>ABTEK <span>FIREZONE</span></h1></div>
+      <div class="offline"><i></i>OFFLINE</div>
+    </header>
 
-<!-- HOME -->
-<div id="home" class="page active">
-<div class="box" style="background:linear-gradient(135deg,#EA580C,#FF8A00);color:#fff"><h2>👨‍👩‍👧‍👦 Play With Friends!</h2><p style="font-size:13px;margin-top:6px">One phone. Pass and play. No internet needed.</p></div>
-<div class="game-card" onclick="openGame('ludo')"><span>🎲</span><div><b>Ludo Race</b><p>2 • 3 • 4 Players • Dice Race</p></div><em>PLAY</em></div>
-<div class="game-card" onclick="openGame('ttt')"><span>❌⭕</span><div><b>Tic Tac Toe</b><p>2 Players • Classic</p></div><em>PLAY</em></div>
-<div class="game-card" onclick="openGame('snake')"><span>🐍</span><div><b>Snake & Ladder</b><p>2 • 3 • 4 Players</p></div><em>PLAY</em></div>
-<div class="game-card" onclick="openGame('mem')"><span>🧠</span><div><b>Memory Match</b><p>2 Players • Find Pairs</p></div><em>PLAY</em></div>
-<div class="game-card" onclick="openGame('rps')"><span>✂️</span><div><b>Rock Paper Scissors</b><p>2 Players • Best of 5</p></div><em>PLAY</em></div>
-<div class="game-card" onclick="openGame('quiz')"><span>🧩</span><div><b>Quick Quiz Duel</b><p>2 Players • Who Knows More?</p></div><em>PLAY</em></div>
-<div class="box"><h3>📱 Share AbTek 2 3 4</h3><button class="btn-g" onclick="shareGames()">🔗 Share Games App</button></div>
-</div>
+    <section id="home" class="page active">
+      <div class="hero">
+        <small>LOCAL COMBAT • 2 TO 4 PLAYERS</small>
+        <h2>ONE DEVICE.<br><span>FOUR FIGHTERS.</span></h2>
+      </div>
+      <div class="game-grid">
+        <button class="game-card" onclick="chooseMode('arena')">
+          <span class="play-badge">FREE-FOR-ALL</span><span class="mode-icon">🎯</span><h3>ARENA DUEL</h3><p>First to 8 eliminations</p>
+        </button>
+        <button class="game-card" onclick="chooseMode('survival')">
+          <span class="play-badge">CO-OP</span><span class="mode-icon">🧟</span><h3>ZOMBIE SWARM</h3><p>Survive endless infected</p>
+        </button>
+        <button class="game-card" onclick="chooseMode('team')">
+          <span class="play-badge">TEAM</span><span class="mode-icon">🚩</span><h3>TEAM TACTICS</h3><p>Orange vs blue combat</p>
+        </button>
+        <button class="game-card" onclick="chooseMode('quick')">
+          <span class="play-badge">60 SEC</span><span class="mode-icon">💥</span><h3>QUICKDRAW</h3><p>Highest score wins</p>
+        </button>
+      </div>
+    </section>
 
-<!-- LUDO -->
-<div id="ludo" class="page">
-<div class="box"><h2>🎲 Ludo Race — 2 3 4 Players</h2><p id="ludoTurn" style="font-weight:bold;margin:8px 0">Player 1 Turn</p>
-<label>How many players?</label><select id="ludoCount" onchange="initLudo()"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select>
-<div class="ludo-board" id="ludoBoard"></div>
-<div class="dice" id="ludoDice">🎲</div>
-<p id="ludoMsg">Tap Roll to start!</p>
-<button class="btn-o" onclick="rollLudo()">🎲 Roll Dice</button>
-<button class="btn-grey" onclick="initLudo()">↻ Restart</button>
-<div class="score" id="ludoScores"></div>
-<p style="font-size:12px;color:#666">First to reach 30 wins! Roll 6 = roll again.</p></div>
-</div>
+    <section id="setup" class="page">
+      <div class="setup">
+        <h2 id="modeTitle">ARENA DUEL</h2>
+        <p class="setup-sub" id="modeDesc">Choose local player count</p>
+        <div class="player-count">
+          <button onclick="setPlayers(2)" id="count2">2<br><small>PLAYERS</small></button>
+          <button onclick="setPlayers(3)" id="count3">3<br><small>PLAYERS</small></button>
+          <button class="active" onclick="setPlayers(4)" id="count4">4<br><small>PLAYERS</small></button>
+        </div>
+        <button class="primary" onclick="startGame()">DEPLOY</button>
+        <button class="secondary" onclick="showHome()">BACK</button>
+      </div>
+    </section>
 
-<!-- TIC TAC TOE -->
-<div id="ttt" class="page">
-<div class="box"><h2>❌⭕ Tic Tac Toe — 2 Players</h2><p id="tttMsg" style="font-weight:bold;margin:8px 0">Player ❌ Turn</p><div class="ttt" id="tttBoard"></div><p id="tttScore">❌ 0 - 0 ⭕</p><button class="btn-o" onclick="initTTT()">↻ New Game</button></div>
-</div>
+    <section id="game" class="page">
+      <div class="game-wrap">
+        <div class="hud" id="hud"></div>
+        <canvas id="arena" width="960" height="540"></canvas>
+        <div class="controls">
+          <div>
+            <div class="player-select" id="playerSelect"></div>
+            <div class="dpad">
+              <button class="up" data-control="up">▲</button>
+              <button class="left" data-control="left">◀</button>
+              <button class="down" data-control="down">▼</button>
+              <button class="right" data-control="right">▶</button>
+            </div>
+          </div>
+          <div class="action-pad">
+            <button class="fire" data-control="fire">FIRE</button>
+            <button data-control="reload">RELOAD</button>
+          </div>
+        </div>
+        <p class="keyboard-help">P1: WASD + F/E • P2: ARROWS + / (FIRE) + . (RELOAD) • P3: IJKL + O/U • P4: TFGH + R/Y</p>
+        <div class="result" id="result">
+          <div class="result-box"><h2 id="resultTitle">VICTORY</h2><p id="resultText"></p><button class="primary" onclick="restartGame()">PLAY AGAIN</button><button class="secondary" onclick="showHome()">HOME</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-<!-- SNAKE -->
-<div id="snake" class="page">
-<div class="box"><h2>🐍 Snake & Ladder</h2><p id="snakeTurn" style="font-weight:bold">Player 1 Turn</p><select id="snakeCount" onchange="initSnake()"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select>
-<div style="font-size:28px;margin:10px 0" id="snakePos">🟢 P1: 0 &nbsp; 🔴 P2: 0</div><div class="dice" id="snakeDice">🎲</div><p id="snakeMsg">First to 50 wins! Ladder 🪜 up, Snake 🐍 down.</p><button class="btn-o" onclick="rollSnake()">🎲 Roll Dice</button><button class="btn-grey" onclick="initSnake()">↻ Restart</button></div>
-</div>
-<!-- MEMORY -->
-<div id="mem" class="page">
-<div class="box"><h2>🧠 Memory Match — 2 Players</h2><p id="memTurn">Player 1 Turn</p><div class="mem" id="memBoard"></div><p id="memScore">P1: 0 | P2: 0</p><button class="btn-o" onclick="initMem()">↻ New Game</button></div>
-</div>
+  <script>
+    const canvas = document.getElementById('arena');
+    const ctx = canvas.getContext('2d');
+    const W = 960, H = 540;
+    let selectedMode = 'arena';
+    let playerCount = 4;
+    let controlledIndex = 0;
+    let players = [], bots = [], bullets = [], zombies = [], particles = [], obstacles = [];
+    let running = false, lastTime = 0, elapsed = 0, spawnTimer = 0;
+    let keys = {};
+    const colors = ['#ef5b2a', '#3e82f7', '#a6dc70', '#bd78df'];
+    const names = ['PHOENIX', 'VIPER', 'WOLF', 'GHOST'];
+    const modeInfo = {
+      arena: ['ARENA DUEL', 'First fighter to 8 eliminations wins'],
+      survival: ['ZOMBIE SWARM', 'Every player fights the infected together'],
+      team: ['TEAM TACTICS', 'Orange and blue teams battle for 10 eliminations'],
+      quick: ['QUICKDRAW', '60 seconds. Most eliminations wins']
+    };
 
-<!-- RPS -->
-<div id="rps" class="page">
-<div class="box"><h2>✂️ Rock Paper Scissors</h2><p id="rpsMsg">Player 1, pick secretly, then pass phone!</p><p id="rpsScore" style="font-weight:bold">P1: 0 - 0 :P2 • Round 1/5</p><div id="rpsStage1"><p>Player 1 — Tap your choice:</p><div class="rps-btns"><button onclick="rpsPick(1,'🪨')">🪨</button><button onclick="rpsPick(1,'📄')">📄</button><button onclick="rpsPick(1,'✂️')">✂️</button></div></div><div id="rpsStage2" style="display:none"><p>Player 2 — Now your turn:</p><div class="rps-btns"><button onclick="rpsPick(2,'🪨')">🪨</button><button onclick="rpsPick(2,'📄')">📄</button><button onclick="rpsPick(2,'✂️')">✂️</button></div></div><p id="rpsResult" style="font-size:18px;font-weight:bold"></p><button class="btn-grey" onclick="initRPS()">↻ Restart</button></div>
-</div>
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'home') running = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function showHome() { showPage('home'); document.getElementById('result').classList.remove('show'); }
+    function chooseMode(mode) {
+      selectedMode = mode;
+      document.getElementById('modeTitle').textContent = modeInfo[mode][0];
+      document.getElementById('modeDesc').textContent = modeInfo[mode][1];
+      showPage('setup');
+    }
+    function setPlayers(count) {
+      playerCount = count;
+      [2,3,4].forEach(n => document.getElementById('count' + n).classList.toggle('active', n === count));
+    }
 
-<!-- QUIZ -->
-<div id="quiz" class="page">
-<div class="box"><h2>🧩 Quick Quiz Duel</h2><p id="quizTurn">Player 1 Question</p><h3 id="quizQ" style="margin:12px 0"></h3><div id="quizOpts"></div><p id="quizScore">P1: 0 | P2: 0</p><button class="btn-o" onclick="initQuiz()">↻ New Quiz</button></div>
-</div>
+    function makeMap() {
+      obstacles = [
+        {x:220,y:130,w:100,h:32},{x:640,y:130,w:100,h:32},
+        {x:220,y:378,w:100,h:32},{x:640,y:378,w:100,h:32},
+        {x:430,y:205,w:100,h:130},{x:80,y:250,w:70,h:40},{x:810,y:250,w:70,h:40}
+      ];
+    }
+    function canOccupy(x,y,r) {
+      if (x-r < 12 || x+r > W-12 || y-r < 12 || y+r > H-12) return false;
+      return !obstacles.some(o => x+r > o.x && x-r < o.x+o.w && y+r > o.y && y-r < o.y+o.h);
+    }
+    function playerPos(i) {
+      return [{x:80,y:270},{x:880,y:270},{x:80,y:90},{x:880,y:450}[i]];
+    }
+    function makePlayer(i) {
+      const p = playerPos(i);
+      return {id:i,name:names[i],x:p.x,y:p.y,angle:i===0?0:i===1?Math.PI:0,r:16,hp:100,
+        ammo:12,clip:12,reloading:0,score:0,alive:true,fireCooldown:0,bot: i >= playerCount,
+        flash:0,hit:0,team:i%2,respawn:0};
+    }
+    function startGame() {
+      makeMap();
+      players = [];
+      for (let i=0;i<4;i++) players.push(makePlayer(i));
+      players.forEach(p => { p.bot = p.id >= playerCount; });
+      bots = []; bullets = []; zombies = []; particles = []; elapsed = 0; spawnTimer = 0;
+      controlledIndex = 0;
+      document.getElementById('result').classList.remove('show');
+      showPage('game');
+      buildPlayerSelect();
+      updateHud();
+      running = true;
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+    function restartGame() { startGame(); }
+    function buildPlayerSelect() {
+      const box = document.getElementById('playerSelect');
+      box.innerHTML = players.slice(0,playerCount).map((p,i) =>
+        `<button class="${i===controlledIndex?'active':''}" style="border-color:${colors[i]}" onclick="selectControl(${i})">${names[i]}</button>`
+      ).join('');
+    }
+    function selectControl(i) { controlledIndex=i; buildPlayerSelect(); }
 
-<div class="back"><button onclick="showHome()">🏠 Home</button><button onclick="shareGames()">🔗 Share</button><button onclick="alert('AbTek 2 3 4 - Made in Saki ❤️')">ℹ️ About</button></div>
+    function updateHud() {
+      document.getElementById('hud').innerHTML = players.map(p =>
+        `<div class="hud-card" style="color:${colors[p.id]}"><b>${p.name}</b><div class="hp-track"><i style="width:${Math.max(0,p.hp)}%;background:${colors[p.id]}"></i></div><span style="color:#cbd3d2">${p.score} KILLS • ${p.ammo}/${p.clip}</span></div>`
+      ).join('');
+    }
+    function spawnZombie() {
+      const side = Math.floor(Math.random()*4);
+      let x,y;
+      if (side===0){x=30;y=Math.random()*H;}
+      if (side===1){x=W-30;y=Math.random()*H;}
+      if (side===2){x=Math.random()*W;y=30;}
+      if (side===3){x=Math.random()*W;y=H-30;}
+      zombies.push({x,y,r:14,hp:36,speed:35+Math.random()*20,hit:0,angle:0});
+    }
 
-<script>
-let current='home';
-function showHome(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('home').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
-function openGame(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
-function shareGames(){let t="Play AbTek 2 3 4 - Ludo, Tic Tac Toe, Snake & Ladder, Memory - All in 1 app! Play with friends offline!";if(navigator.share) navigator.share({text:t}); else alert(t);}
-// --- TIC TAC TOE ---
-let ttt=[],tttTurn='❌',tttScore={ '❌':0,'⭕':0 };
-function initTTT(){ttt=Array(9).fill('');tttTurn='❌';renderTTT();document.getElementById('tttMsg').innerText='Player ❌ Turn';}
-function renderTTT(){document.getElementById('tttBoard').innerHTML=ttt.map((v,i)=>`<button onclick="playTTT(${i})">${v}</button>`).join('');document.getElementById('tttScore').innerText=`❌ ${tttScore['❌']} - ${tttScore['⭕']} ⭕`;}
-function playTTT(i){if(ttt[i])return;ttt[i]=tttTurn;renderTTT();let w=[0,1,2,3,4,5,6,7,8,0,3,6,1,4,7,2,5,8,0,4,8,2,4,6];for(let k=0;k<w.length;k+=3){if(ttt[w[k]]&&ttt[w[k]]===ttt[w[k+1]]&&ttt[w[k]]===ttt[w[k+2]]){tttScore[tttTurn]++;document.getElementById('tttMsg').innerText='🎉 Player '+tttTurn+' Wins!';renderTTT();return;}}if(!ttt.includes('')){document.getElementById('tttMsg').innerText='Draw!';return;}tttTurn=tttTurn==='❌'?'⭕':'❌';document.getElementById('tttMsg').innerText='Player '+tttTurn+' Turn';}
-// --- LUDO RACE ---
-let ludoPos=[],ludoTurn=0,ludoCount=2,colors=['#EA580C','#25D366','#2563EB','#9333EA'],emojis=['🔴','🟢','🔵','🟣'];
-function initLudo(){ludoCount=parseInt(document.getElementById('ludoCount').value);ludoPos=Array(ludoCount).fill(0);ludoTurn=0;document.getElementById('ludoMsg').innerText='Tap Roll to start!';renderLudo();}
-function renderLudo(){let b='';for(let i=0;i<=30;i++){let here=ludoPos.map((p,idx)=>p===i?emojis[idx]:'').join('');b+=`<div style="${i===30?'background:#FFD700':''}">${i===0?'🏁':i===30?'🏆':i}${here}</div>`;}document.getElementById('ludoBoard').innerHTML=b;document.getElementById('ludoTurn').innerText='Player '+(ludoTurn+1)+' Turn '+emojis[ludoTurn];document.getElementById('ludoScores').innerHTML=ludoPos.map((p,i)=>`<span>${emojis[i]} P${i+1}: ${p}</span>`).join('');}
-function rollLudo(){let d=Math.floor(Math.random()*6)+1;document.getElementById('ludoDice').innerText=['','⚀','⚁','⚂','⚃','⚄','⚅'][d];ludoPos[ludoTurn]+=d;if(ludoPos[ludoTurn]>=30){ludoPos[ludoTurn]=30;renderLudo();document.getElementById('ludoMsg').innerText='🎉 Player '+(ludoTurn+1)+' WINS! 🏆';return;}document.getElementById('ludoMsg').innerText='Player '+(ludoTurn+1)+' rolled '+d;if(d!==6) ludoTurn=(ludoTurn+1)%ludoCount; else document.getElementById('ludoMsg').innerText+=' — Roll again!';renderLudo();}
-// --- SNAKE ---
-let snakePos=[],snakeTurn=0,snakes={18:6,27:9,42:22,49:15},ladders={5:16,12:28,24:38,33:46};
-function initSnake(){let c=parseInt(document.getElementById('snakeCount').value);snakePos=Array(c).fill(0);snakeTurn=0;renderSnake();document.getElementById('snakeMsg').innerText='First to 50 wins! Ladder 🪜 up, Snake 🐍 down.';}
-function renderSnake(){document.getElementById('snakePos').innerText=snakePos.map((p,i)=>`P${i+1}: ${p}`).join('  ');document.getElementById('snakeTurn').innerText='Player '+(snakeTurn+1)+' Turn';}
-function rollSnake(){let d=Math.floor(Math.random()*6)+1;document.getElementById('snakeDice').innerText=['','⚀','⚁','⚂','⚃','⚄','⚅'][d];snakePos[snakeTurn]+=d;if(snakes[snakePos[snakeTurn]]) {snakePos[snakeTurn]=snakes[snakePos[snakeTurn]];document.getElementById('snakeMsg').innerText='🐍 Snake! Down to '+snakePos[snakeTurn];} else if(ladders[snakePos[snakeTurn]]) {snakePos[snakeTurn]=ladders[snakePos[snakeTurn]];document.getElementById('snakeMsg').innerText='🪜 Ladder! Up to '+snakePos[snakeTurn];} else document.getElementById('snakeMsg').innerText='Player '+(snakeTurn+1)+' rolled '+d;if(snakePos[snakeTurn]>=50){document.getElementById('snakeMsg').innerText='🎉 Player '+(snakeTurn+1)+' WINS!';renderSnake();return;}snakeTurn=(snakeTurn+1)%snakePos.length;renderSnake();}
-// --- MEMORY ---
-let memCards=[],memFirst=-1,memTurnP=1,memScore=[0,0],memLock=false;
-function initMem(){let em=['🍎','🍌','🍇','⭐','❤️','🎲','🐶','🐱'];let arr=[...em,...em].sort(()=>Math.random()-.5);memCards=arr.map(e=>({e,open:false,matched:false}));memFirst=-1;memTurnP=1;memScore=[0,0];memLock=false;renderMem();}
-function renderMem(){document.getElementById('memBoard').innerHTML=memCards.map((c,i)=>`<button class="${c.open||c.matched?'open':''}" onclick="flipMem(${i})">${c.open||c.matched?c.e:'?'}</button>`).join('');document.getElementById('memTurn').innerText='Player '+memTurnP+' Turn';document.getElementById('memScore').innerText=`P1: ${memScore[0]} | P2: ${memScore[1]}`;}
-function flipMem(i){if(memLock||memCards[i].open||memCards[i].matched)return;memCards[i].open=true;if(memFirst===-1){memFirst=i;renderMem();return;}let f=memFirst;memFirst=-1;if(memCards[f].e===memCards[i].e){memCards[f].matched=memCards[i].matched=true;memScore[memTurnP-1]++;renderMem();if(memCards.every(c=>c.matched)) document.getElementById('memTurn').innerText='🎉 Game Over! '+(memScore[0]>memScore[1]?'Player 1 Wins!':memScore[1]>memScore[0]?'Player 2 Wins!':'Draw!');}else{memLock=true;renderMem();setTimeout(()=>{memCards[f].open=false;memCards[i].open=false;memTurnP=memTurnP===1?2:1;memLock=false;renderMem();},800);}}
-// --- RPS ---
-let rps={p1:'',p2:'',s1:0,s2:0,round:1};
-function initRPS(){rps={p1:'',p2:'',s1:0,s2:0,round:1};document.getElementById('rpsStage1').style.display='block';document.getElementById('rpsStage2').style.display='none';document.getElementById('rpsResult').innerText='';updateRPS();}
-function updateRPS(){document.getElementById('rpsScore').innerText=`P1: ${rps.s1} - ${rps.s2} :P2 • Round ${rps.round}/5`;}
-function rpsPick(player,choice){if(player===1){rps.p1=choice;document.getElementById('rpsStage1').style.display='none';document.getElementById('rpsStage2').style.display='block';document.getElementById('rpsMsg').innerText='Pass phone to Player 2 — pick now!';}else{rps.p2=choice;let res='';if(rps.p1===rps.p2) res='Draw!';else if((rps.p1==='🪨'&&rps.p2==='✂️')||(rps.p1==='📄'&&rps.p2==='🪨')||(rps.p1==='✂️'&&rps.p2==='📄')){rps.s1++;res='Player 1 Wins this round!';}else{rps.s2++;res='Player 2 Wins this round!';}document.getElementById('rpsResult').innerText=`P1: ${rps.p1} vs P2: ${rps.p2} — ${res}`;rps.round++;if(rps.round>5){document.getElementById('rpsMsg').innerText='🏆 GAME OVER! '+(rps.s1>rps.s2?'Player 1 Wins!':rps.s2>rps.s1?'Player 2 Wins!':'Draw!');}else{document.getElementById('rpsStage1').style.display='block';document.getElementById('rpsStage2').style.display='none';document.getElementById('rpsMsg').innerText='Pass to Player 1 — Round '+rps.round;}updateRPS();}}
-// --- QUIZ ---
-let quizQs=[{q:"What is 5 + 7?",o:["10","12","15","11"],a:1},{q:"Capital of Nigeria?",o:["Lagos","Abuja","Ibadan","Kano"],a:1},{q:"Which is biggest?",o:["Cat","Dog","Elephant","Goat"],a:2},{q:"What colour is Nigerian flag?",o:["Red White","Green White Green","Blue White","Yellow Green"],a:1},{q:"How many days in a week?",o:["5","6","7","8"],a:2},{q:"2 x 9 = ?",o:["16","18","20","19"],a:1}];
-let quizIdx=0,quizTurnP=1,quizScore=[0,0];
-function initQuiz(){quizIdx=0;quizTurnP=1;quizScore=[0,0];renderQuiz();}
-function renderQuiz(){if(quizIdx>=quizQs.length){document.getElementById('quizQ').innerText='🏆 Game Over!';document.getElementById('quizOpts').innerHTML='';document.getElementById('quizTurn').innerText=(quizScore[0]>quizScore[1]?'Player 1 Wins!':quizScore[1]>quizScore[0]?'Player 2 Wins!':'Draw!');return;}let q=quizQs[quizIdx];document.getElementById('quizQ').innerText=q.q;document.getElementById('quizTurn').innerText='Player '+quizTurnP+' Question '+(quizIdx+1);document.getElementById('quizOpts').innerHTML=q.o.map((o,i)=>`<button class="btn-grey" onclick="answerQuiz(${i})">${o}</button>`).join('');document.getElementById('quizScore').innerText=`P1: ${quizScore[0]} | P2: ${quizScore[1]}`;}
-function answerQuiz(i){if(i===quizQs[quizIdx].a) quizScore[quizTurnP-1]++;quizIdx++;quizTurnP=quizTurnP===1?2:1;renderQuiz();}
-initTTT();initLudo();initSnake();initMem();initRPS();initQuiz();
-</script>
+    function shoot(p) {
+      if (!running || !p.alive || p.fireCooldown>0 || p.reloading>0) return;
+      if (p.ammo<=0) { reload(p); return; }
+      p.ammo--; p.fireCooldown=.22; p.flash=.08;
+      const spread=(Math.random()-.5)*.075;
+      const a=p.angle+spread;
+      bullets.push({x:p.x+Math.cos(a)*22,y:p.y+Math.sin(a)*22,vx:Math.cos(a)*650,vy:Math.sin(a)*650,
+        life:.9,owner:p.id,team:p.team,damage:24,r:3});
+      for(let i=0;i<4;i++) particles.push({x:p.x+Math.cos(a)*24,y:p.y+Math.sin(a)*24,
+        vx:Math.cos(a)*80+(Math.random()*100-50),vy:Math.sin(a)*80+(Math.random()*100-50),
+        life:.16,color:'#ffd36a',r:2+Math.random()*3});
+      updateHud();
+    }
+    function reload(p) {
+      if (p.reloading<=0 && p.ammo<p.clip) p.reloading=1.15;
+    }
+    function damagePlayer(p, amount, owner) {
+      if (!p.alive || p.hit>0) return;
+      p.hp-=amount; p.hit=.16;
+      particles.push({x:p.x,y:p.y,vx:0,vy:-20,life:.25,color:'#ffb0a0',r:5});
+      if (p.hp<=0) {
+        p.alive=false;
+        p.respawn=1.2;
+        if (owner>=0 && players[owner]) players[owner].score++;
+        particles.push({x:p.x,y:p.y,vx:0,vy:-10,life:.7,color:colors[p.id],r:12});
+      }
+      updateHud();
+    }
+
+    function segmentHitCircle(x1,y1,x2,y2,cx,cy,r) {
+      const dx=x2-x1, dy=y2-y1;
+      const len=dx*dx+dy*dy;
+      const t=len ? Math.max(0,Math.min(1,((cx-x1)*dx+(cy-y1)*dy)/len)) : 0;
+      const px=x1+t*dx, py=y1+t*dy;
+      return (px-cx)*(px-cx)+(py-cy)*(py-cy)<r*r;
+    }
+    function inObstacle(x,y,r) {
+      return obstacles.some(o => x+r>o.x && x-r<o.x+o.w && y+r>o.y && y-r<o.y+o.h);
+    }
+
+    function update(dt) {
+      elapsed += dt;
+      players.forEach(p => {
+        p.fireCooldown=Math.max(0,p.fireCooldown-dt);
+        p.flash=Math.max(0,p.flash-dt); p.hit=Math.max(0,p.hit-dt);
+        if (p.reloading>0) {
+          p.reloading-=dt;
+          if (p.reloading<=0) { p.ammo=p.clip; updateHud(); }
+        }
+        if (!p.alive) {
+          p.respawn-=dt;
+          p.reloading=0;
+          if (p.respawn<=0) {
+            p.alive=true;
+            p.hp=100;
+            p.respawn=0;
+            p.ammo=p.clip;
+            const pos=playerPos(p.id);
+            p.x=pos.x; p.y=pos.y;
+            updateHud();
+          }
+          return;
+        }
+        if (p.bot) updateBot(p,dt);
+      });
+      updatePlayerControl(dt);
+
+      bullets.forEach(b => {
+        const ox=b.x, oy=b.y;
+        b.x+=b.vx*dt; b.y+=b.vy*dt; b.life-=dt;
+        if (inObstacle(b.x,b.y,b.r)) b.life=0;
+        if (selectedMode==='survival') {
+          zombies.forEach(z => {
+            if (b.life>0 && z.hp>0 && segmentHitCircle(ox,oy,b.x,b.y,z.x,z.y,z.r+4)) {
+              z.hp-=b.damage; z.hit=.12; b.life=0;
+              if (z.hp<=0) players[b.owner].score++;
+            }
+          });
+        } else {
+          players.forEach(p => {
+            if (b.life>0 && p.alive && p.id!==b.owner) {
+              if (selectedMode==='team' && p.team===b.team) return;
+              if (segmentHitCircle(ox,oy,b.x,b.y,p.x,p.y,p.r+5)) {
+                damagePlayer(p,b.damage,b.owner); b.life=0;
+              }
+            }
+          });
+        }
+      });
+      bullets=bullets.filter(b=>b.life>0 && b.x>0 && b.x<W && b.y>0 && b.y<H);
+
+      if (selectedMode==='survival') {
+        spawnTimer-=dt;
+        if (spawnTimer<=0) { spawnZombie(); spawnTimer=Math.max(.25,1.1-elapsed*.012); }
+        zombies.forEach(z => {
+          z.hit=Math.max(0,z.hit-dt);
+          let target=null, targetDist=Infinity;
+          players.forEach(p => {
+            if (!p.alive) return;
+            const d=(p.x-z.x)**2+(p.y-z.y)**2;
+            if (d<targetDist) { target=p; targetDist=d; }
+          });
+          if (target) {
+            z.angle=Math.atan2(target.y-z.y,target.x-z.x);
+            const nx=z.x+Math.cos(z.angle)*z.speed*dt, ny=z.y+Math.sin(z.angle)*z.speed*dt;
+            if (!inObstacle(nx,z.y,z.r)) z.x=nx;
+            if (!inObstacle(z.x,ny,z.r)) z.y=ny;
+            if (targetDist<700) damagePlayer(target,0.35, -1);
+          }
+        });
+        zombies=zombies.filter(z=>z.hp>0);
+        if (elapsed>=180) endGame('SURVIVORS HOLD');
+      } else if (selectedMode==='quick') {
+        if (elapsed>=60) {
+          const top=Math.max(...players.map(p=>p.score));
+          const winners=players.filter(p=>p.score===top);
+          endGame(winners.length===1?winners[0].name+' WINS':'DRAW');
+        }
+      } else if (selectedMode==='arena') {
+        const winner=players.find(p=>p.score>=8);
+        if (winner) endGame(winner.name+' WINS');
+      } else if (selectedMode==='team') {
+        const teamScores=[0,0];
+        players.forEach(p=>teamScores[p.team]+=p.score);
+        if (teamScores[0]>=10||teamScores[1]>=10) endGame(teamScores[0]>=10?'ORANGE TEAM WINS':'BLUE TEAM WINS');
+      }
+
+      particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.vx*=.96;p.vy*=.96;});
+      particles=particles.filter(p=>p.life>0);
+    }
+
+    function updatePlayerControl(dt) {
+      const bindings=[
+        {up:['w','W'],down:['s','S'],left:['a','A'],right:['d','D'],fire:['f','F'],reload:['e','E']},
+        {up:['ArrowUp'],down:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],fire:['/'],reload:['.']},
+        {up:['i','I'],down:['k','K'],left:['j','J'],right:['l','L'],fire:['o','O'],reload:['u','U']},
+        {up:['t','T'],down:['g','G'],left:['f','F'],right:['h','H'],fire:['r','R'],reload:['y','Y']}
+      ];
+      players.forEach(p=>{
+        if (p.bot || !p.alive || p.id>=playerCount) return;
+        const b=bindings[p.id];
+        let dx=0, dy=0;
+        if (b.up.some(k=>keys[k])) dy-=1;
+        if (b.down.some(k=>keys[k])) dy+=1;
+        if (b.left.some(k=>keys[k])) dx-=1;
+        if (b.right.some(k=>keys[k])) dx+=1;
+        movePlayer(p,dx,dy,235*dt);
+        if (b.fire.some(k=>keys[k])) shoot(p);
+        if (b.reload.some(k=>keys[k])) reload(p);
+      });
+    }
+    function movePlayer(p,dx,dy,dist) {
+      if (!dist) return;
+      const len=Math.hypot(dx,dy)||1;
+      dx/=len; dy/=len;
+      const nx=p.x+dx*dist, ny=p.y+dy*dist;
+      if (canOccupy(nx,p.y,p.r)) p.x=nx;
+      if (canOccupy(p.x,ny,p.r)) p.y=ny;
+      if (dx||dy) p.angle=Math.atan2(dy,dx);
+    }
+    function updateBot(p,dt) {
+      let targets= selectedMode==='survival' ? zombies : players.filter(q=>q.alive&&q.id!==p.id&&(selectedMode!=='team'||q.team!==p.team));
+      let target=null, dist=Infinity;
+      targets.forEach(t=>{const d=(t.x-p.x)**2+(t.y-p.y)**2;if(d<dist){dist=d;target=t;}});
+      if (!target) return;
+      p.angle=Math.atan2(target.y-p.y,target.x-p.x);
+      if (dist>230*230) {
+        const nx=p.x+Math.cos(p.angle)*80*dt, ny=p.y+Math.sin(p.angle)*80*dt;
+        if (!inObstacle(nx,p.y,p.r)) p.x=nx;
+        if (!inObstacle(p.x,ny,p.r)) p.y=ny;
+      } else if (dist<140*140) {
+        p.x-=Math.cos(p.angle)*55*dt; p.y-=Math.sin(p.angle)*55*dt;
+      }
+      if (Math.random()<.025) shoot(p);
+    }
+
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle='#26343a';
+      ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle='rgba(255,255,255,.035)';
+      ctx.lineWidth=1;
+      for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+      for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+      ctx.fillStyle='#d9a441';
+      ctx.fillRect(W/2-5,0,10,H);
+      ctx.fillStyle='rgba(239,91,42,.12)';
+      ctx.fillRect(0,0,W/2,H);
+      ctx.fillStyle='rgba(62,130,247,.12)';
+      ctx.fillRect(W/2,0,W/2,H);
+
+      obstacles.forEach(o=>{
+        ctx.fillStyle='#4b5d64';ctx.fillRect(o.x,o.y,o.w,o.h);
+        ctx.fillStyle='#667982';ctx.fillRect(o.x+4,o.y+4,o.w-8,6);
+        ctx.strokeStyle='#2f3b40';ctx.strokeRect(o.x,o.y,o.w,o.h);
+      });
+      bullets.forEach(b=>{
+        ctx.strokeStyle='#ffe084';ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.025,b.y-b.vy*.025);ctx.stroke();
+      });
+      zombies.forEach(z=>{
+        ctx.save();ctx.translate(z.x,z.y);ctx.rotate(z.angle);
+        ctx.fillStyle=z.hit?'#fff59a':'#718c4c';ctx.beginPath();ctx.arc(0,0,z.r,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#d0d7b1';ctx.fillRect(7,-5,16,10);
+        ctx.fillStyle='#d8e899';ctx.fillRect(-4,-12,8,6);
+        ctx.restore();
+      });
+      particles.forEach(p=>{
+        ctx.globalAlpha=Math.max(0,p.life/.7);ctx.fillStyle=p.color;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      });
+      players.forEach(p=>{
+        if (!p.alive) return;
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+        ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(2,13,18,7,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=p.hit?'#ffffff':colors[p.id];ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#d8e0df';ctx.fillRect(8,-5,22,10);
+        ctx.fillStyle='#17232e';ctx.fillRect(-10,-10,5,20);
+        ctx.restore();
+        ctx.fillStyle=colors[p.id];ctx.font='800 11px Arial';ctx.textAlign='center';
+        ctx.fillText(p.name,p.x,p.y-p.r-10);
+        ctx.fillStyle='#26343a';ctx.fillRect(p.x-18,p.y-p.r-6,36,4);
+        ctx.fillStyle=colors[p.id];ctx.fillRect(p.x-18,p.y-p.r-6,36*Math.max(0,p.hp)/100,4);
+        if(p.flash>0){ctx.fillStyle='#fff59a';ctx.beginPath();ctx.arc(p.x+Math.cos(p.angle)*32,p.y+Math.sin(p.angle)*32,6,0,Math.PI*2);ctx.fill();}
+        if(p.reloading>0){ctx.fillStyle='#fff';ctx.font='800 10px Arial';ctx.fillText('RELOADING',p.x,p.y+p.r+14);}
+      });
+      const label = selectedMode==='survival'?'SWARM TIME':selectedMode==='quick'?'TIME':selectedMode==='team'?'ELIMINATIONS':'ELIMINATIONS';
+      ctx.fillStyle='rgba(10,16,20,.72)';ctx.fillRect(W/2-90,12,180,30);
+      ctx.fillStyle='#dfe5e2';ctx.font='800 13px Arial';ctx.textAlign='center';
+      ctx.fillText(label+'  '+(selectedMode==='survival'?Math.floor(elapsed)+' SEC':selectedMode==='quick'?Math.max(0,60-Math.floor(elapsed)):''),W/2,32);
+    }
+    function endGame(title) {
+      if (!running) return;
+      running=false;
+      document.getElementById('resultTitle').textContent=title;
+      document.getElementById('resultText').textContent=players.map(p=>p.name+': '+p.score+' kills').join('  •  ');
+      document.getElementById('result').classList.add('show');
+    }
+    function loop(now) {
+      if (!running) { draw(); return; }
+      const dt=Math.min(.033,(now-lastTime)/1000||0);
+      lastTime=now;
+      update(dt);
+      draw();
+      if (running) requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown',e=>{keys[e.key]=true; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();});
+    window.addEventListener('keyup',e=>{keys[e.key]=false;});
+
+    function bindHold(button,control) {
+      const start=e=>{e.preventDefault();keys['touch_'+control]=true;
+        if(control==='fire') shoot(players[controlledIndex]);
+        if(control==='reload') reload(players[controlledIndex]);
+      };
+      const end=e=>{e.preventDefault();keys['touch_'+control]=false;};
+      button.addEventListener('touchstart',start,{passive:false});
+      button.addEventListener('touchend',end,{passive:false});
+      button.addEventListener('mousedown',start); button.addEventListener('mouseup',end); button.addEventListener('mouseleave',end);
+    }
+    document.querySelectorAll('[data-control]').forEach(button=>{
+      bindHold(button,button.dataset.control);
+      if(button.dataset.control==='fire') setInterval(()=>{if(keys.touch_fire)shoot(players[controlledIndex]);},230);
+      if(['up','down','left','right'].includes(button.dataset.control)){
+        setInterval(()=>{
+          if(!running)return;
+          const p=players[controlledIndex]; if(!p||p.bot||!p.alive)return;
+          let dx=(keys.touch_right?1:0)-(keys.touch_left?1:0);
+          let dy=(keys.touch_down?1:0)-(keys.touch_up?1:0);
+          movePlayer(p,dx,dy,4);
+        },16);
+      }
+    });
+  </script>
 </body>
 </html>
